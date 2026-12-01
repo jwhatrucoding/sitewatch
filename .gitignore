@@ -9,7 +9,13 @@ wheels/
 # Virtual environments
 .venv
 
-# Geheimes und echte Daten
+# Secrets and real data
 .env
 config.yaml
 data/
+
+# Test and tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage

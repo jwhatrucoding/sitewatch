@@ -1,0 +1,37 @@
+# sitewatch example configuration
+#
+# Copy this file to config.yaml and add your own sites:
+#   cp config.example.yaml config.yaml
+#
+# config.yaml is ignored by git, so your real domains stay private.
+
+# Default values applied to every site.
+# Each site can override them individually.
+defaults:
+  # Seconds to wait for a response before the check counts as failed.
+  timeout: 10
+
+  # HTTP status code that counts as "healthy".
+  # Common values: 200 (OK), 301/302 (redirect), 401 (login required).
+  expected_status: 200
+
+# List of sites to monitor.
+sites:
+  # Minimal entry: uses all values from "defaults".
+  - name: Example site
+    url: https://example.com
+
+  # Plain HTTP that should redirect to HTTPS.
+  - name: Example redirect
+    url: http://example.com
+    expected_status: 301
+
+  # Slow site that needs a longer timeout.
+  - name: Example shop
+    url: https://shop.example.com
+    timeout: 20
+
+  # Protected area: 401 means the server is up and the login works.
+  - name: Example admin area
+    url: https://example.com/admin
+    expected_status: 401
