@@ -1,5 +1,6 @@
-from sitewatch.config import load_config
 from pathlib import Path
+import pytest
+from sitewatch.config import load_config
 
 def test_load_config_returns_dict_for_valid_file(tmp_path: Path):
     file = tmp_path / "load_config.yaml"
@@ -13,3 +14,10 @@ sites:
     result = load_config(file)
 
     assert result == {"sites": [{"name": "Example", "url": "https://example.com"}]}
+
+
+def test_load_config_raises_file_not_found_for_missing_file(tmp_path: Path):
+    file = tmp_path / "missing.yaml"
+
+    with pytest.raises(FileNotFoundError):
+        load_config(file)
