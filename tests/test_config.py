@@ -21,3 +21,12 @@ def test_load_config_raises_file_not_found_for_missing_file(tmp_path: Path):
 
     with pytest.raises(FileNotFoundError):
         load_config(file)
+
+
+def test_load_config_raises_type_error_for_empty_file (tmp_path: Path):
+    file = tmp_path / "empty.yaml"
+
+    file.write_text("")
+
+    with pytest.raises(TypeError):
+        load_config(file)
