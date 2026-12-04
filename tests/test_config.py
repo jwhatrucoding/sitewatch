@@ -1,15 +1,21 @@
 from pathlib import Path
+
 import pytest
+
 from sitewatch.config import load_config
+
 
 def test_load_config_returns_dict_for_valid_file(tmp_path: Path) -> None:
     file = tmp_path / "load_config.yaml"
 
-    file.write_text("""\
+    file.write_text(
+        """\
 sites: 
     - name: Example
       url: https://example.com
-""", encoding="utf-8")
+""",
+        encoding="utf-8",
+    )
 
     result = load_config(file)
 
@@ -51,5 +57,3 @@ def test_load_config_rejects_unsupported_suffix(tmp_path: Path, extension: str) 
 
     with pytest.raises(ValueError):
         load_config(file)
-
-    
