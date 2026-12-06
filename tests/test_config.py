@@ -10,7 +10,7 @@ def test_load_config_returns_dict_for_valid_file(tmp_path: Path) -> None:
 
     file.write_text(
         """\
-sites: 
+sites:
     - name: Example
       url: https://example.com
 """,
