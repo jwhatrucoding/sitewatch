@@ -1,0 +1,50 @@
+from dataclasses import dataclass
+from datetime import datetime, timezone
+
+import httpx
+
+DEFAULT_TIMEOUT = 10.0
+DEFAULT_EXPECTED_STATUS = 200
+
+
+@dataclass(frozen=True)
+class CheckResult:
+    """Result of a single website check."""
+
+    name: str
+    url: str
+    checked_at: datetime
+    up: bool
+    status_code: int | None = None
+    response_time_ms: float | None = None
+    error: str | None = None
+
+
+def check_site(
+    name: str,
+    url: str,
+    expected_status: int = DEFAULT_EXPECTED_STATUS,
+    timeout: float = DEFAULT_TIMEOUT,
+) -> CheckResult:
+    """Send a GET request to url and return the result of the check."""
+    checked_at = datetime.now(timezone.utc)
+
+    try:
+        response = httpx.get(url, timeout=timeout)
+    except httpx.RequestError as exc:
+        return CheckResult(
+            name=name,
+            url=url,
+            checked_at=checked_at,
+            up=False,
+            error=f"{type(exc).__name__}: {exc}",
+        )
+
+    return CheckResult(
+        name=name,
+        url=url,
+        checked_at=checked_at,
+        up=response.status_code == expected_status,
+        status_code=response.status_code,
+        response_time_ms=round(response.elapsed.total_seconds() * 1000, 1),
+    )
