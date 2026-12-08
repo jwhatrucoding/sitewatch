@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import httpx
 
@@ -27,7 +27,7 @@ def check_site(
     timeout: float = DEFAULT_TIMEOUT,
 ) -> CheckResult:
     """Send a GET request to url and return the result of the check."""
-    checked_at = datetime.now(timezone.utc)
+    checked_at = datetime.now(UTC)
 
     try:
         response = httpx.get(url, timeout=timeout)
