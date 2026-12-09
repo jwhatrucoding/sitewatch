@@ -23,5 +23,6 @@ build-backend = "uv_build"
 dev = [
     "pre-commit>=4.6.2",
     "pytest>=9.2.0",
+    "respx>=0.23.1",
     "ruff>=0.17.6",
 ]
