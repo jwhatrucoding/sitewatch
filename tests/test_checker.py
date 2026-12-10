@@ -14,3 +14,15 @@ def test_check_site_returns_up_for_expected_status(
     assert result.up is True
     assert result.status_code == 200
     assert result.error is None
+
+
+def test_check_site_returns_down_for_unexpected_status(
+    respx_mock: respx.MockRouter,
+) -> None:
+    respx_mock.get("https://example.org").mock(return_value=httpx.Response(404))
+
+    result = check_site(name="Example", url="https://example.org")
+
+    assert result.up is False
+    assert result.status_code == 404
+    assert result.error is None
