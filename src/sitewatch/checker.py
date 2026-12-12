@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any
 
 import httpx
 
@@ -48,3 +49,22 @@ def check_site(
         status_code=response.status_code,
         response_time_ms=round(response.elapsed.total_seconds() * 1000, 1),
     )
+
+
+def check_all(config: dict[str, Any]) -> list[CheckResult]:
+    """Check every site in the config and return the results in config order."""
+    defaults = config.get("defaults", {})
+    default_timeout = defaults.get("timeout", DEFAULT_TIMEOUT)
+    default_status = defaults.get("expected_status", DEFAULT_EXPECTED_STATUS)
+
+    results: list[CheckResult] = []
+    for site in config["sites"]:
+        result = check_site(
+            name=site["name"],
+            url=site["url"],
+            expected_status=site.get("expected_status", default_status),
+            timeout=site.get("timeout", default_timeout),
+        )
+        results.append(result)
+
+    return results
