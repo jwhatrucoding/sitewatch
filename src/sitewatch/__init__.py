@@ -1,10 +1,15 @@
+import sys
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 from sitewatch.checker import check_all
 from sitewatch.config import load_config
+from sitewatch.notify import send_email
 
 
 def main() -> None:
+    load_dotenv()
     path = Path("config.yaml")
 
     successes = []
@@ -45,3 +50,13 @@ def main() -> None:
     else:
         print("\nNo sites have failed!")
         email_string += "\nNo sites have failed!"
+
+    if failures:
+        try:
+            send_email(
+                subject=f"sitewatch: {len(failures)} site(s) that are not available",
+                body=email_string,
+            )
+        except OSError as exc:
+            print("Email could not be sent:", exc)
+            sys.exit(1)
