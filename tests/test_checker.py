@@ -26,7 +26,9 @@ def test_check_site_returns_down_for_unexpected_status(
 
     assert result.up is False
     assert result.status_code == 404
-    assert result.error is None
+    assert result.error is not None
+    assert "404" in result.error
+    assert "200" in result.error
 
 
 def test_check_site_returns_down_for_connection_error(

@@ -41,13 +41,17 @@ def check_site(
             error=f"{type(exc).__name__}: {exc}",
         )
 
+    up = response.status_code == expected_status
     return CheckResult(
         name=name,
         url=url,
         checked_at=checked_at,
-        up=response.status_code == expected_status,
+        up=up,
         status_code=response.status_code,
         response_time_ms=round(response.elapsed.total_seconds() * 1000, 1),
+        error=None
+        if up
+        else f"Unexpected status {response.status_code} (expected {expected_status})",
     )
 
 
