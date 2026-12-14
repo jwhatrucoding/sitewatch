@@ -23,7 +23,13 @@ def main() -> None:
     for lfdnr, key in enumerate(sites):
         if not key.up:
             failures.append(
-                {"id": lfdnr, "name": key.name, "up": key.up, "status": key.status_code}
+                {
+                    "id": lfdnr,
+                    "name": key.name,
+                    "up": key.up,
+                    "status": key.status_code,
+                    "error": key.error,
+                }
             )
         else:
             successes.append(
@@ -45,8 +51,8 @@ def main() -> None:
         print("\nAll sites that have failed:")
         email_string += "\nAll sites that have failed:\n"
         for key in failures:
-            print(key["id"], key["name"], key["up"], key["status"])
-            email_string += f"{key['id']} {key['name']} {key['up']} {key['status']}\n"
+            print(key["id"], key["name"], key["up"], key["status"], key["error"])
+            email_string += f"{key['id']} {key['name']} {key['up']} {key['status']} {key['error']}\n"
     else:
         print("\nNo sites have failed!")
         email_string += "\nNo sites have failed!"
