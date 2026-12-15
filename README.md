@@ -46,6 +46,12 @@ Run from the project folder, where `config.yaml` is located:
 
     uv run sitewatch
 
+By default an e-mail is sent only if at least one site is down (watchdog mode).
+Add `--report` to receive the summary e-mail on every run, even if all sites
+are up (e.g. for a daily report):
+
+    uv run sitewatch --report
+
 Example output:
 
     All sites that have succeeded:
