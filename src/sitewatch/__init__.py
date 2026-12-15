@@ -1,3 +1,4 @@
+import argparse
 import sys
 from pathlib import Path
 
@@ -8,7 +9,22 @@ from sitewatch.config import load_config
 from sitewatch.notify import send_email
 
 
-def main() -> None:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse the command line. argv=None means: read sys.argv."""
+    parser = argparse.ArgumentParser(
+        prog="sitewatch",
+        description="Check the configured websites and send an e-mail report.",
+    )
+    parser.add_argument(
+        "--report",
+        action="store_true",
+        help="always send the summary e-mail, even if all sites are up",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
     load_dotenv()
     path = Path("config.yaml")
 
@@ -57,12 +73,13 @@ def main() -> None:
         print("\nNo sites have failed!")
         email_string += "\nNo sites have failed!"
 
-    if failures:
+    if failures or args.report:
+        if failures:
+            subject = f"sitewatch: {len(failures)} site(s) that are not available"
+        else:
+            subject = f"sitewatch: all {len(successes)} site(s) are available"
         try:
-            send_email(
-                subject=f"sitewatch: {len(failures)} site(s) that are not available",
-                body=email_string,
-            )
+            send_email(subject=subject, body=email_string)
         except OSError as exc:
             print("Email could not be sent:", exc)
             sys.exit(1)
