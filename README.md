@@ -15,9 +15,14 @@ Implemented:
 - HTTP check per site (status code, response time, errors)
 - Per-site overrides for `timeout` and `expected_status`
 - Console output of all results, grouped by success and failure
+- Reason for every failure (e.g. `Unexpected status 404 (expected 200)` or the
+  connection error)
+- E-mail summary via SMTP: only when a site is down (watchdog mode) or on every
+  run with `--report` (report mode)
+- Simple desktop window (tkinter) showing the results in a table
 
-Planned: SSL certificate expiry, check history in SQLite, notifications on
-status changes (e-mail), daily report, backup heartbeat, configurable redirect following, Docker.
+Planned: SSL certificate expiry, check history in SQLite, e-mail only on status
+changes, backup heartbeat, configurable redirect following, Docker.
 
 ## Requirements
 
@@ -40,6 +45,13 @@ Copy the example configuration and adjust it to your sites:
 Do not put real customer domains or credentials into the repository;
 use `config.example.yaml` only for placeholder values.
 
+The SMTP credentials and the alert recipient are read from environment
+variables. Copy the template and fill in your values:
+
+    cp .env.example .env
+
+`.env` is listed in `.gitignore` and is never committed.
+
 ## Usage
 
 Run from the project folder, where `config.yaml` is located:
@@ -59,7 +71,11 @@ Example output:
     1 Example redirect True 301
 
     All sites that have failed:
-    2 Example shop False None
+    2 Example shop False 404 Unexpected status 404 (expected 200)
+
+To see the results in a window instead, run:
+
+    uv run sitewatch-gui
 
 ## Development
 
