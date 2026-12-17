@@ -40,7 +40,7 @@ def main() -> None:
         for result in results:
             status = "UP" if result.up else "DOWN"
             code = result.status_code or ""
-            time = (
+            response_time = (
                 f"{result.response_time_ms} ms"
                 if result.response_time_ms is not None
                 else ""
@@ -51,11 +51,9 @@ def main() -> None:
             table.insert(
                 "",
                 "end",
-                values=(result.name, status, code, time, error),
+                values=(result.name, status, code, response_time, error),
                 tags=(tag,),
             )
-
-    # Knopf "Check now" mit command=run_check
 
     button = ttk.Button(window, text="Check now", command=run_check)
     button.pack(pady=10)
