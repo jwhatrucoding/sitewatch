@@ -81,5 +81,5 @@ def main(argv: list[str] | None = None) -> None:
         try:
             send_email(subject=subject, body=email_string)
         except OSError as exc:
-            print("Email could not be sent:", exc)
+            print("Email could not be sent:", exc, file=sys.stderr)
             sys.exit(1)
