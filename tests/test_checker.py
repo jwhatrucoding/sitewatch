@@ -47,6 +47,22 @@ def test_check_site_returns_down_for_connection_error(
     assert result.error.startswith("ConnectError")
 
 
+def test_check_site_returns_down_for_timeout(
+    respx_mock: respx.MockRouter,
+) -> None:
+    respx_mock.get("https://example.org").mock(
+        side_effect=httpx.ConnectTimeout("Timed out")
+    )
+
+    result = check_site(name="Example", url="https://example.org")
+
+    assert result.up is False
+    assert result.status_code is None
+    assert result.response_time_ms is None
+    assert result.error is not None
+    assert result.error.startswith("ConnectTimeout")
+
+
 def test_check_site_returns_up_for_custom_expected_status(
     respx_mock: respx.MockRouter,
 ) -> None:
