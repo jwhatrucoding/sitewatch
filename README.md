@@ -77,6 +77,21 @@ To see the results in a window instead, run:
 
     uv run sitewatch-gui
 
+## Scheduling
+
+sitewatch runs once and exits, so schedule it with cron. Cron does not start in
+the project folder, so change into it first (the relative path `config.yaml`
+and the `.env` file are read from there). Example crontab:
+
+    # watchdog: every 15 minutes, mail only if a site is down
+    */15 * * * * cd /path/to/sitewatch && uv run sitewatch >> watchdog.log 2>&1
+
+    # report: every day at 08:00, mail even if all sites are up
+    0 8 * * * cd /path/to/sitewatch && uv run sitewatch --report >> report.log 2>&1
+
+Replace `/path/to/sitewatch` with the folder where you cloned the project.
+Run the command once by hand before adding it to the crontab.
+
 ## Development
 
 Install the git hooks once per clone:
