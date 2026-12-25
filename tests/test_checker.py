@@ -113,3 +113,17 @@ def test_check_all_applies_defaults_and_site_overrides(
     assert redirect.calls.last.request.extensions["timeout"]["read"] == 10
     assert shop.calls.last.request.extensions["timeout"]["read"] == 20
     assert admin.calls.last.request.extensions["timeout"]["read"] == 10
+
+
+def test_check_all_uses_built_in_defaults_without_defaults_section(
+    respx_mock: respx.MockRouter,
+) -> None:
+    config = {"sites": [{"name": "plain", "url": "https://example.com"}]}
+    route = respx_mock.get("https://example.com/").mock(
+        return_value=httpx.Response(200)
+    )
+
+    results = check_all(config)
+
+    assert results[0].up is True
+    assert route.calls.last.request.extensions["timeout"]["read"] == 10
