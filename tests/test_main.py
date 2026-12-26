@@ -77,3 +77,22 @@ def test_report_mode_sends_mail_when_a_site_is_down(
 
     assert len(sent_mails) == 1
     assert sent_mails[0]["subject"] == "sitewatch: 1 site(s) that are not available"
+
+
+def test_main_exits_with_code_1_and_reports_to_stderr_when_mail_fails(
+    monkeypatch: pytest.MonkeyPatch,
+    sent_mails: list[dict[str, str]],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def failing_send_email(subject: str, body: str) -> None:
+        raise OSError("connection refused")
+
+    monkeypatch.setattr(sitewatch, "send_email", failing_send_email)
+
+    with pytest.raises(SystemExit) as exc_info:
+        run_main(monkeypatch, [make_result("b", up=False)], argv=[])
+
+    assert exc_info.value.code == 1
+    captured = capsys.readouterr()
+    assert "Email could not be sent" in captured.err
+    assert "Email could not be sent" not in captured.out
