@@ -1,7 +1,7 @@
 [project]
 name = "sitewatch"
 version = "0.1.0"
-description = "Add your description here"
+description = "Lightweight website monitoring tool: HTTP checks with e-mail alerts and reports"
 readme = "README.md"
 authors = [
     { name = "jwhatrucoding", email = "jasontysonparker@gmail.com" }
