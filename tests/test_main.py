@@ -96,3 +96,19 @@ def test_main_exits_with_code_1_and_reports_to_stderr_when_mail_fails(
     captured = capsys.readouterr()
     assert "Email could not be sent" in captured.err
     assert "Email could not be sent" not in captured.out
+
+
+def test_main_prints_results_grouped_by_success_and_failure(
+    monkeypatch: pytest.MonkeyPatch,
+    sent_mails: list[dict[str, str]],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    results = [make_result("a", up=True), make_result("b", up=False)]
+
+    run_main(monkeypatch, results, argv=[])
+
+    out = capsys.readouterr().out
+    assert "All sites that have succeeded:" in out
+    assert "All sites that have failed:" in out
+    assert out.index("0 a True") < out.index("All sites that have failed:")
+    assert "ConnectError: boom" in out
