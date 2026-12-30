@@ -64,6 +64,14 @@ are up (e.g. for a daily report):
 
     uv run sitewatch --report
 
+Exit codes:
+
+| Code | Meaning |
+|------|---------|
+| 0 | Run finished (sites that are down do not change the exit code) |
+| 1 | The alert e-mail could not be sent (message goes to stderr) |
+| 2 | Invalid command line arguments |
+
 Example output:
 
     All sites that have succeeded:
