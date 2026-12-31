@@ -2,8 +2,20 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
 
-from sitewatch.checker import check_all
+from sitewatch.checker import CheckResult, check_all
 from sitewatch.config import load_config
+
+
+def result_to_row(result: CheckResult) -> tuple[tuple[str | int, ...], str]:
+    """Convert a check result into the table values and the row tag."""
+    status = "UP" if result.up else "DOWN"
+    code = result.status_code if result.status_code is not None else ""
+    response_time = (
+        f"{result.response_time_ms} ms" if result.response_time_ms is not None else ""
+    )
+    error = result.error or ""
+    tag = "up" if result.up else "down"
+    return (result.name, status, code, response_time, error), tag
 
 
 def main() -> None:
@@ -38,22 +50,8 @@ def main() -> None:
             table.delete(item)
 
         for result in results:
-            status = "UP" if result.up else "DOWN"
-            code = result.status_code or ""
-            response_time = (
-                f"{result.response_time_ms} ms"
-                if result.response_time_ms is not None
-                else ""
-            )
-            error = result.error or ""
-            tag = "up" if result.up else "down"
-
-            table.insert(
-                "",
-                "end",
-                values=(result.name, status, code, response_time, error),
-                tags=(tag,),
-            )
+            values, tag = result_to_row(result)
+            table.insert("", "end", values=values, tags=(tag,))
 
     button = ttk.Button(window, text="Check now", command=run_check)
     button.pack(pady=10)
